@@ -99,6 +99,7 @@ public class OrderService {
     @Transactional
     public OrderDto applyCoupon(Long userId, Long orderId, String code) {
         Order order = findOrder(orderId);
+        checkOwner(order, userId);
         requirePending(order);
         if (order.getCouponCode() != null) {
             throw new BusinessException("A coupon is already applied to this order");
