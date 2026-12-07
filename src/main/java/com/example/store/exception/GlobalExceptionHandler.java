@@ -45,4 +45,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private ResponseEntity<ApiError> build(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(new ApiError(status.value(), message, Instant.now()));
     }
+    @ExceptionHandler(InsufficientStockException.class)
+    public ResponseEntity<ApiError> handleInsufficientStock(InsufficientStockException ex){
+        return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
 }
