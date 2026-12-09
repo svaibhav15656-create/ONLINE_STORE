@@ -58,6 +58,7 @@ public class OrderService {
     }
 
     // ------------------------------------------------------------------ read
+    @Transactional(readOnly = true)
     public OrderDto getOrder(Long userId, Long orderId) {
         Order order = findOrder(orderId);
         checkOwner(order, userId);
