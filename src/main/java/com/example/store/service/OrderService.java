@@ -78,6 +78,7 @@ public class OrderService {
     }
 
     // ---------------------------------------------------------------- cancel
+    @Transactional
     public OrderSummaryDto cancelOrder(Long userId, Long orderId) {
         Order order = findOrder(orderId);
         checkOwner(order, userId);
