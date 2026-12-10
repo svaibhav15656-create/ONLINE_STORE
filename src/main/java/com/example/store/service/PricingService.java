@@ -12,20 +12,29 @@ import java.math.RoundingMode;
 @Service
 public class PricingService {
 
-    private static final double TAX_RATE = 0.10;
+    private static final BigDecimal TAX_RATE = new BigDecimal("0.10");
 
     public BigDecimal calculateTotal(Order order, Coupon coupon) {
-        double subtotal = 0;
+        BigDecimal subtotal = BigDecimal.ZERO;
         for (OrderItem item : order.getItems()) {
-            subtotal += item.getUnitPrice().doubleValue() * item.getQuantity();
+            subtotal = subtotal.add(
+                    item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
         }
-        double total = subtotal + subtotal * TAX_RATE;
-        if (coupon != null) {
-            double amount = coupon.getAmount().doubleValue();
-            total = coupon.getDiscountType() == DiscountType.PERCENT
-                    ? total - total * amount / 100
-                    : total - amount;
+
+        BigDecimal discount = discountFor(subtotal, coupon);
+        BigDecimal taxable = subtotal.subtract(discount);
+        BigDecimal tax = taxable.multiply(TAX_RATE).setScale(2, RoundingMode.HALF_UP);
+        return taxable.add(tax);
+    }
+
+    private BigDecimal discountFor(BigDecimal subtotal, Coupon coupon) {
+        if (coupon == null) {
+            return BigDecimal.ZERO;
         }
-        return BigDecimal.valueOf(Math.max(total, 0)).setScale(2, RoundingMode.DOWN);
+        if (coupon.getDiscountType() == DiscountType.PERCENT) {
+            return subtotal.multiply(coupon.getAmount())
+                    .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
+        }
+        return coupon.getAmount().min(subtotal);
     }
 }
