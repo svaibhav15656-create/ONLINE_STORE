@@ -114,6 +114,7 @@ public class OrderService {
 
     // ------------------------------------------------------------ remove item
     @Transactional
+    
     public OrderDto removeItem(Long userId, Long orderId, Long itemId) {
         Order order = findOrder(orderId);
         checkOwner(order, userId);
