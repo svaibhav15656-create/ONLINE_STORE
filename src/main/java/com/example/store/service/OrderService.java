@@ -5,6 +5,9 @@ import com.example.store.exception.*;
 import com.example.store.mapper.OrderMapper;
 import com.example.store.model.*;
 import com.example.store.repository.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,12 +72,11 @@ public class OrderService {
     public PageResponse<OrderDto> listMyOrders(Long userId, int page, int size) {
         int safeSize = Math.max(1, Math.min(size, 50));
         int safePage = Math.max(0, page);
-        List<Order> all = orderRepository.findByUserIdOrderByCreatedAtDesc(userId);
-        int from = Math.min(safePage * safeSize, all.size());
-        int to = Math.min(from + safeSize, all.size());
-        List<OrderDto> content = all.subList(from, to).stream().map(mapper::toDto).toList();
-        int totalPages = (int) Math.ceil(all.size() / (double) safeSize);
-        return new PageResponse<>(content, safePage, safeSize, all.size(), totalPages);
+        Page<Order> result = orderRepository.findByUserId(userId,
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt")));
+        List<OrderDto> content = result.getContent().stream().map(mapper::toDto).toList();
+        return new PageResponse<>(content, safePage, safeSize,
+                result.getTotalElements(), result.getTotalPages());
     }
 
     // ---------------------------------------------------------------- cancel
@@ -115,7 +117,6 @@ public class OrderService {
 
     // ------------------------------------------------------------ remove item
     @Transactional
-    
     public OrderDto removeItem(Long userId, Long orderId, Long itemId) {
         Order order = findOrder(orderId);
         checkOwner(order, userId);
