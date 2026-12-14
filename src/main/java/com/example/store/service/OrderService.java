@@ -47,7 +47,7 @@ public class OrderService {
         Order order = new Order();
         order.setUser(user);
         for (ItemRequest line : request.items()) {
-            Product product = productRepository.findById(line.productId())
+            Product product = productRepository.findByIdForUpdate(line.productId())
                     .orElseThrow(() -> new ResourceNotFoundException("Product " + line.productId() + " not found"));
             if (product.getStock() < line.quantity()) {
                 throw new InsufficientStockException("Not enough stock for " + product.getName());

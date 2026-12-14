@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
-
+    
     @Query("select distinct o from PurchaseOrder o left join fetch o.items i left join fetch i.product where o.id = :id")
     Optional<Order> findWithItemsById(@Param("id") Long id);
 
